@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ar" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>مواقيت الصلاة مع التلاوات</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+
+    /* تعطيل التحديد والسحب */
+    * {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      -khtml-user-drag: none;
+      -moz-user-drag: none;
+      -o-user-drag: none;
+      user-drag: none;
+    }
+
+    html, body {
+      margin: 0; padding: 0;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      background: linear-gradient(135deg, #4b2e05, #a6691e, #f0c27b);
+      font-family: 'Cairo', sans-serif;
+      direction: rtl;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+    }
+
+    /* الحاوية المائلة 90 درجة مع تصغير المحتوى */
+    .rotated-container {
+      position: relative;
+      width: 90vh;   /* استخدم ارتفاع الشاشة كعرض هنا */
+      height: 95vw;  /* استخدم عرض الشاشة كارتفاع هنا */
+      background: rgba(255,255,255,0.95);
+      border-radius: 35px;
+      box-shadow:
+        0 0 40px #c99a3e,
+        inset 0 0 150px #f7d488;
+      transform: rotate(90deg);
+      transform-origin: center center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      padding: 40px 50px;
+      box-sizing: border-box;
+      user-select: none;
+      scroll-behavior: smooth;
+    }
+
+    button {
+      padding: 14px 28px;
+      font-size: 1.3rem;
+      border-radius: 15px;
+      border: none;
+      background-color: #7f4f01;
+      color: #fff6dc;
+      cursor: pointer;
+      user-select: none;
+      width: 220px;
+      height: 55px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      box-shadow: 0 5px 15px rgba(127, 79, 1, 0.6);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      margin-bottom: 35px;
+      flex-shrink: 0;
+    }
+
+    button:hover {
+      background-color: #b37500;
+      box-shadow: 0 7px 20px rgba(179, 117, 0, 0.8);
+    }
+
+    h1 {
+      font-weight: 900;
+      font-size: 5rem;
+      letter-spacing: 10px;
+      margin-bottom: 40px;
+      color: #7f4f01;
+      text-shadow: 0 0 30px #c99a3e;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .current-time {
+      font-size: 3rem;
+      font-weight: 700;
+      margin-bottom: 50px;
+      color: #5a3e06;
+      letter-spacing: 0.15em;
+      text-shadow: 0 0 12px #a67821;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .prayer-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 24px;
+      width: 100%;
+      max-width: 600px;
+      padding: 0 10px;
+      user-select: none;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+
+    .prayer-card {
+      background: linear-gradient(145deg, #f3e9d2, #d7b95f);
+      border-radius: 22px;
+      box-shadow:  5px 5px 18px #c2a24b,
+                   -5px -5px 18px #fff8c4;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #5a3e06;
+      font-weight: 700;
+      transition: transform 0.3s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .prayer-card:hover {
+      transform: scale(1.07);
+      box-shadow:  7px 7px 22px #d3b861,
+                   -7px -7px 22px #fff9cc;
+    }
+
+    .prayer-name {
+      font-size: 1.7rem;
+      margin-bottom: 16px;
+      text-shadow: 0 0 4px #a67821;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .prayer-name svg {
+      width: 28px;
+      height: 28px;
+      fill: #7f4f01;
+      user-select: none;
+    }
+
+    .time-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.35rem;
+      padding: 10px 14px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      user-select: none;
+      background-color: #e7d37b;
+      color: #5a3e06;
+      box-shadow: inset 0 0 12px #b99519;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .adhan {
+      background-color: #f4d35e;
+      color: #7f4f01;
+      box-shadow: 0 0 9px #f4d35e;
+    }
+
+    .iqama {
+      background-color: #f0a500;
+      color: #5a3e06;
+      box-shadow: 0 0 12px #f0a500;
+    }
+
+    .highlight-adhan {
+      animation: glow-adhan 1.5s ease-in-out infinite alternate;
+    }
+
+    .highlight-iqama {
+      animation: glow-iqama 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow-adhan {
+      from { box-shadow: 0 0 9px #f4d35e; }
+      to { box-shadow: 0 0 22px #f0a500; }
+    }
+
+    @keyframes glow-iqama {
+      from { box-shadow: 0 0 12px #f0a500; }
+      to { box-shadow: 0 0 28px #d48800; }
+    }
+
+    /* رسالة التنبيه مائلة 90 درجة */
+#alertBox {
+  position: fixed;
+  top: 50%;
+  left: 15px; /* قريب من الحافة اليسرى */
+  transform: rotate(90deg) translateY(-50%);
+  transform-origin: left center;
+  background-color: #f0a500;
+  color: #5a3e06;
+  font-weight: 900;
+  padding: 15px 25px;
+  border-radius: 15px;
+  box-shadow: 0 0 25px #f0a500cc;
+  z-index: 9999;
+  display: none;
+  user-select: none;
+  font-size: 1.3rem;
+  max-width: 320px;
+  text-align: center;
+  line-height: 1.3;
+  animation: fadeinout 5s forwards;
+}
+
+
+
+    @keyframes fadeinout {
+      0% { opacity: 0; transform: translateY(-30px); }
+      10%, 90% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-30px); }
+    }
+
+    /* Scrollbar مخفي لكن يسمح بالتمرير */
+    .rotated-container::-webkit-scrollbar {
+      width: 0;
+      background: transparent;
+    }
+
+    /* استجابة الهواتف */
+    @media (max-width: 600px) {
+      .rotated-container {
+        width: 90vh;
+        height: 95vw;
+        padding: 30px 25px;
+      }
+      h1 {
+        font-size: 4rem;
+        margin-bottom: 35px;
+        letter-spacing: 8px;
+      }
+      button {
+        width: 180px;
+        height: 50px;
+        font-size: 1.1rem;
+        margin-bottom: 30px;
+      }
+      .current-time {
+        font-size: 2.5rem;
+        margin-bottom: 40px;
+      }
+      .prayer-cards {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 18px;
+      }
+      .prayer-card {
+        padding: 18px 14px;
+      }
+      .prayer-name {
+        font-size: 1.4rem;
+      }
+      .time-row {
+        font-size: 1.15rem;
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="rotated-container" id="mainContainer" tabindex="-1" aria-label="مواقيت الصلاة والوقت الحالي">
+    <button id="toggleAudio" aria-pressed="false" aria-label="زر تشغيل أو إيقاف تلاوات عبدالباسط عبدالصمد">
+      تشغيل تلاوات عبدالباسط عبدالصمد
+    </button>
+
+    <h1 aria-live="polite" aria-atomic="true">666</h1>
+    <div class="current-time" id="time" aria-live="polite" aria-atomic="true" role="timer">--:--:--</div>
+
+    <div class="prayer-cards" id="prayerCards" aria-live="polite" aria-atomic="true">
+      <!-- بطاقات الصلاة تولد هنا -->
+    </div>
+  </div>
+
+  <div id="alertBox" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- أصوات -->
+  <audio id="takbeerAudio" src="https://upload.wikimedia.org/wikipedia/commons/a/a7/Allahu_Akbar_%28multiple_takbeer%29.ogg" preload="auto"></audio>
+  <audio id="adhanAudio" src="https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1.0/adhan.mp3" preload="auto"></audio>
+  <audio id="iqamaAudio" src="https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1.0/iqama.mp3" preload="auto"></audio>
+  <audio id="quranAudio" preload="auto"></audio>
+
+  <script>
+    const prayerTimes = {
+      fajr:    { name: 'الفجر', adhan: '03:34', iqama: '03:33', icon: '🕋' },
+      shurooq: { name: 'الشروق', adhan: '06:20', iqama: null, icon: '🌅' },
+      zuhr:    { name: 'الظهر', adhan: '12:30', iqama: '12:45', icon: '☀️' },
+      asr:     { name: 'العصر', adhan: '15:45', iqama: '16:00', icon: '🌇' },
+      maghrib: { name: 'المغرب', adhan: '18:10', iqama: '18:25', icon: '🌆' },
+      isha:    { name: 'العشاء', adhan: '19:30', iqama: '19:45', icon: '🌙' },
+    };
+
+    const prayerCardsContainer = document.getElementById('prayerCards');
+
+    function generatePrayerCards() {
+      prayerCardsContainer.innerHTML = '';
+      for (const key in prayerTimes) {
+        const prayer = prayerTimes[key];
+        const iqamaDisplay = prayer.iqama ? prayer.iqama : '—';
+        const card = document.createElement('div');
+        card.classList.add('prayer-card');
+        card.id = `card-${key}`;
+        card.innerHTML = `
+          <div class="prayer-name" aria-label="اسم الصلاة">${prayer.icon} ${prayer.name}</div>
+          <div class="time-row adhan" id="adhan-${key}" aria-label="وقت الأذان">
+            <span>الأذان:</span><span>${prayer.adhan}</span>
+          </div>
+          <div class="time-row iqama" id="iqama-${key}" aria-label="وقت الإقامة">
+            <span>الإقامة:</span><span>${iqamaDisplay}</span>
+          </div>
+        `;
+        prayerCardsContainer.appendChild(card);
+      }
+    }
+    generatePrayerCards();
+
+    function timeToMinutes(t) {
+      if (!t) return null;
+      const [hh, mm] = t.split(':').map(Number);
+      return hh * 60 + mm;
+    }
+
+    const prayerMinutes = {};
+    for (const key in prayerTimes) {
+      prayerMinutes[key] = {
+        adhan: timeToMinutes(prayerTimes[key].adhan),
+        iqama: timeToMinutes(prayerTimes[key].iqama)
+      };
+    }
+
+    const takbeerAudio = document.getElementById('takbeerAudio');
+    const adhanAudio = document.getElementById('adhanAudio');
+    const iqamaAudio = document.getElementById('iqamaAudio');
+    const alertBox = document.getElementById('alertBox');
+
+    let lastAlert = null;
+
+    function updateTime() {
+      const nowUTC = new Date(new Date().toUTCString().slice(0, -4));
+      nowUTC.setHours(nowUTC.getHours() + 3);
+      const hours = String(nowUTC.getHours()).padStart(2, '0');
+      const minutes = String(nowUTC.getMinutes()).padStart(2, '0');
+      const seconds = String(nowUTC.getSeconds()).padStart(2, '0');
+      document.getElementById('time').textContent = `${hours}:${minutes}:${seconds}`;
+      return {hours, minutes};
+    }
+
+    function checkPrayerTimes() {
+      const now = new Date(new Date().toUTCString().slice(0, -4));
+      now.setHours(now.getHours() + 3);
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+      updateTime();
+
+      for (const key in prayerMinutes) {
+        const adhanMin = prayerMinutes[key].adhan;
+        const iqamaMin = prayerMinutes[key].iqama;
+
+        if (adhanMin !== null && currentMinutes === adhanMin) {
+          if (lastAlert !== key + '-adhan') {
+            playAdhan(key);
+            lastAlert = key + '-adhan';
+            highlightCard(key, 'adhan');
+          }
+        } else if (iqamaMin !== null && currentMinutes === iqamaMin) {
+          if (lastAlert !== key + '-iqama') {
+            playIqama(key);
+            lastAlert = key + '-iqama';
+            highlightCard(key, 'iqama');
+          }
+        }
+      }
+
+      setTimeout(() => {
+        removeHighlights();
+      }, 60000);
+    }
+
+    function playAdhan(prayerName) {
+      takbeerAudio.currentTime = 0;
+      takbeerAudio.play();
+      showAlert(`حان وقت أذان صلاة ${prayerTimes[prayerName].name}`);
+
+      takbeerAudio.onended = () => {
+        adhanAudio.currentTime = 0;
+        adhanAudio.play();
+      };
+    }
+
+    function playIqama(prayerName) {
+      iqamaAudio.currentTime = 0;
+      iqamaAudio.play();
+      showAlert(`حان وقت إقامة صلاة ${prayerTimes[prayerName].name}`);
+    }
+
+    function showAlert(message) {
+      alertBox.textContent = message;
+      alertBox.style.display = 'block';
+      alertBox.style.animation = 'none';
+      alertBox.offsetHeight; // إعادة تشغيل الأنميشن
+      alertBox.style.animation = null;
+      setTimeout(() => {
+        alertBox.style.display = 'none';
+      }, 5000);
+    }
+
+    function highlightCard(prayerName, type) {
+      removeHighlights();
+      const card = document.getElementById(`card-${prayerName}`);
+      const adhanDiv = card.querySelector('.adhan');
+      const iqamaDiv = card.querySelector('.iqama');
+      if(type === 'adhan') {
+        adhanDiv.classList.add('highlight-adhan');
+      } else if(type === 'iqama') {
+        iqamaDiv.classList.add('highlight-iqama');
+      }
+    }
+
+    function removeHighlights() {
+      document.querySelectorAll('.highlight-adhan').forEach(el => el.classList.remove('highlight-adhan'));
+      document.querySelectorAll('.highlight-iqama').forEach(el => el.classList.remove('highlight-iqama'));
+    }
+
+    setInterval(checkPrayerTimes, 1000);
+    checkPrayerTimes();
+
+    // تلاوات عبدالباسط عبدالصمد
+    const quranRecitations = [
+      "https://download.quranicaudio.com/quran/abdul_basit_murattal/002.mp3",
+      "https://download.quranicaudio.com/quran/abdul_basit_murattal/018.mp3",
+      "https://download.quranicaudio.com/quran/abdul_basit_murattal/036.mp3",
+      "https://download.quranicaudio.com/quran/abdul_basit_murattal/112.mp3"
+    ];
+
+    const audio = document.getElementById('quranAudio');
+    const btn = document.getElementById('toggleAudio');
+    let isPlaying = false;
+    let currentIndex = 0;
+
+    function playNext() {
+      audio.src = quranRecitations[currentIndex];
+      audio.play();
+      currentIndex = (currentIndex + 1) % quranRecitations.length;
+    }
+
+    btn.addEventListener('click', () => {
+      if (isPlaying) {
+        audio.pause();
+        btn.textContent = 'تشغيل تلاوات عبدالباسط عبدالصمد';
+        btn.setAttribute('aria-pressed', 'false');
+      } else {
+        playNext();
+        btn.textContent = 'إيقاف التلاوة';
+        btn.setAttribute('aria-pressed', 'true');
+      }
+      isPlaying = !isPlaying;
+    });
+
+    audio.addEventListener('ended', () => {
+      if (isPlaying) {
+        playNext();
+      }
+    });
+  </script>
+</body>
+</html>
